@@ -1,0 +1,2 @@
+time=2026-12-03T17:34:36.201+05:30 level=DEBUG msg="starting validation" environment=staging namespace=staging
+time=2026-12-03T17:34:36.201+05:30 level=DEBUG msg="validation completed" findings=2

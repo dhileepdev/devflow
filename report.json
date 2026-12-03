@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "findings": [
+    {
+      "ruleId": "SG001",
+      "resource": "payments-api",
+      "severity": "error",
+      "message": "request 800 mCPU exceeds limit 500 mCPU"
+    },
+    {
+      "ruleId": "SG002",
+      "resource": "payments-api",
+      "severity": "error",
+      "message": "request 512 MiB exceeds limit 256 MiB"
+    }
+  ]
+}

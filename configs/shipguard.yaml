@@ -1,0 +1,23 @@
+schemaVersion: 1
+
+defaults:
+  logLevel: info
+  logFormat: text
+  namespace: default
+  output: json
+  timeout: 30s
+
+environments:
+  dev:
+    namespace: development
+    logLevel: debug
+
+  staging:
+    namespace: staging
+    timeout: 45s
+
+  production:
+    namespace: production
+    logLevel: warn
+    logFormat: json
+    timeout: 60s
