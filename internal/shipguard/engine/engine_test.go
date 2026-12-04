@@ -1,6 +1,10 @@
 package engine
 
-import "testing"
+import (
+	"context"
+	"errors"
+	"testing"
+)
 
 func ptr(n int64) *int64 { return &n }
 func TestCheck(t *testing.T) {
@@ -22,5 +26,109 @@ func TestCheck(t *testing.T) {
 				t.Fatalf("report=%+v err=%v", r, e)
 			}
 		})
+	}
+}
+
+func TestEngineWarningDoesNotBlock(t *testing.T) {
+	registry := NewRegistry()
+
+	rule := fakeRule{
+		meta: Metadata{
+			ID:       "TEST001",
+			Name:     "Warning rule",
+			Severity: SeverityWarning,
+		},
+		findings: []Finding{
+			{
+				RuleID:   "TEST001",
+				Resource: "payments-api",
+				Severity: SeverityWarning,
+				Message:  "Example warning",
+			},
+		},
+	}
+
+	if err := registry.Register(rule); err != nil {
+		t.Fatal(err)
+	}
+
+	validator, err := New(registry)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	report, err := validator.Validate(
+		context.Background(),
+		[]Resource{{Name: "payments-api"}},
+	)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if report.HasErrors() {
+		t.Fatal("warning must not block deployment")
+	}
+
+	if report.Count(SeverityWarning) != 1 {
+		t.Fatal("expected one warning")
+	}
+}
+
+func TestEngineRuleExecutionFailure(t *testing.T) {
+	registry := NewRegistry()
+
+	expected := errors.New("evidence unavailable")
+
+	rule := fakeRule{
+		meta: Metadata{
+			ID:       "TEST002",
+			Name:     "Failing rule",
+			Severity: SeverityError,
+		},
+		err: expected,
+	}
+
+	if err := registry.Register(rule); err != nil {
+		t.Fatal(err)
+	}
+
+	validator, err := New(registry)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, err = validator.Validate(
+		context.Background(),
+		[]Resource{{Name: "payments-api"}},
+	)
+
+	if !errors.Is(err, expected) {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
+func TestEngineCancelledContext(t *testing.T) {
+	ctx, cancel := context.WithCancel(
+		context.Background(),
+	)
+
+	cancel()
+
+	_, err := CheckContext(
+		ctx,
+		[]Resource{{Name: "payments-api"}},
+	)
+
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("expected cancellation, got %v", err)
+	}
+}
+
+func TestEngineEmptyRegistry(t *testing.T) {
+	_, err := New(NewRegistry())
+
+	if err == nil {
+		t.Fatal("expected empty registry error")
 	}
 }

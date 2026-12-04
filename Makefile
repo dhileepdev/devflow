@@ -12,6 +12,17 @@ LDFLAGS += -X $(MODULE)/internal/platform/buildinfo.BuildDate=$(BUILD_DATE)
 
 .PHONY: build test lint coverage clean
 
+INSTALL_DIR ?= $(HOME)/.local/bin
+
+.PHONY: install uninstall
+
+install: build
+	mkdir -p $(INSTALL_DIR)
+	install -m 0755 $(BIN) $(INSTALL_DIR)/$(APP)
+
+uninstall:
+	rm -f $(INSTALL_DIR)/$(APP)
+
 build:
 	mkdir -p bin
 	go build -trimpath -ldflags "$(LDFLAGS)" -o $(BIN) ./cmd/shipguard
@@ -28,3 +39,13 @@ coverage:
 
 clean:
 	rm -rf bin coverage.out
+
+.PHONY: verify
+
+verify:
+	go mod tidy
+	go fmt ./...
+	go vet ./...
+	go test -race -count=1 ./...
+	go test ./... -coverprofile=coverage.out
+	go tool cover -func=coverage.out

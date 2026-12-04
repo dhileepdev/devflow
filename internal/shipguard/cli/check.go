@@ -59,7 +59,7 @@ func newCheckCommand(opts *Options) *cobra.Command {
 				return err
 			}
 
-			report, err := engine.Check(resources)
+			report, err := engine.CheckContext(ctx, resources)
 			if err != nil {
 				return err
 			}
@@ -78,12 +78,14 @@ func newCheckCommand(opts *Options) *cobra.Command {
 			logger.Debug(
 				"validation completed",
 				"findings", len(report.Findings),
+				"errors", report.Count(engine.SeverityError),
+				"warnings", report.Count(engine.SeverityWarning),
+				"info", report.Count(engine.SeverityInfo),
 			)
 
-			if len(report.Findings) > 0 {
+			if report.HasErrors() {
 				return &ExitError{Code: 1}
 			}
-
 			return nil
 		},
 	}

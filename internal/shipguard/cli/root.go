@@ -82,6 +82,7 @@ func NewRoot(out, errOut io.Writer) *cobra.Command {
 		newCheckCommand(opts),
 		newConfigCommand(opts),
 		newVersionCommand(),
+		newRulesCommand(),
 	)
 
 	return root

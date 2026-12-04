@@ -1,6 +1,10 @@
 package engine
 
-import "fmt"
+import (
+	"context"
+	"fmt"
+	"strings"
+)
 
 type Resource struct {
 	Name            string `json:"name"`
@@ -9,41 +13,170 @@ type Resource struct {
 	RequestMiB      *int64 `json:"requestMiB"`
 	LimitMiB        *int64 `json:"limitMiB"`
 }
-type Finding struct {
-	RuleID   string `json:"ruleId"`
-	Resource string `json:"resource"`
-	Severity string `json:"severity"`
-	Message  string `json:"message"`
-}
-type Report struct {
-	SchemaVersion int       `json:"schemaVersion"`
-	Findings      []Finding `json:"findings"`
+
+type Engine struct {
+	rules []Rule
 }
 
-func Check(resources []Resource) (Report, error) {
-	report := Report{SchemaVersion: 1, Findings: []Finding{}}
+func New(registry *Registry) (*Engine, error) {
+	if registry == nil {
+		return nil, fmt.Errorf("registry must not be nil")
+	}
+
+	rules := registry.List()
+
+	if len(rules) == 0 {
+		return nil, fmt.Errorf("no validation rules registered")
+	}
+
+	return &Engine{
+		rules: rules,
+	}, nil
+}
+
+func DefaultRegistry() (*Registry, error) {
+	registry := NewRegistry()
+
+	rules := []Rule{
+		CPULimitRule{},
+		MemoryLimitRule{},
+	}
+
+	for _, rule := range rules {
+		if err := registry.Register(rule); err != nil {
+			return nil, err
+		}
+	}
+
+	return registry, nil
+}
+
+func (e *Engine) Validate(
+	ctx context.Context,
+	resources []Resource,
+) (Report, error) {
+	report := Report{
+		SchemaVersion: 1,
+		Findings:      make([]Finding, 0),
+	}
+
+	if err := ctx.Err(); err != nil {
+		return Report{}, err
+	}
+
 	if len(resources) == 0 {
-		return report, fmt.Errorf("at least one resource required")
+		return Report{}, fmt.Errorf(
+			"no resources provided",
+		)
 	}
-	seen := map[string]bool{}
-	for _, r := range resources {
-		if r.Name == "" || seen[r.Name] {
-			return report, fmt.Errorf("empty or duplicate resource name: %q", r.Name)
+
+	// Track resource names across the entire input.
+	seen := make(map[string]struct{}, len(resources))
+
+	// Phase 1: Validate all input resources.
+	for _, resource := range resources {
+		if err := ctx.Err(); err != nil {
+			return Report{}, err
 		}
-		seen[r.Name] = true
-		for _, p := range []*int64{r.RequestMilliCPU, r.LimitMilliCPU, r.RequestMiB, r.LimitMiB} {
-			if p != nil && *p < 0 {
-				return report, fmt.Errorf("negative quantity for %s", r.Name)
-			}
+
+		if err := validateResource(resource); err != nil {
+			return Report{}, err
 		}
-		for _, v := range []struct {
-			id, unit       string
-			request, limit *int64
-		}{{"SG001", "mCPU", r.RequestMilliCPU, r.LimitMilliCPU}, {"SG002", "MiB", r.RequestMiB, r.LimitMiB}} {
-			if v.request != nil && v.limit != nil && *v.request > *v.limit {
-				report.Findings = append(report.Findings, Finding{v.id, r.Name, "error", fmt.Sprintf("request %d %s exceeds limit %d %s", *v.request, v.unit, *v.limit, v.unit)})
+
+		if _, exists := seen[resource.Name]; exists {
+			return Report{}, fmt.Errorf(
+				"duplicate resource name: %s",
+				resource.Name,
+			)
+		}
+
+		seen[resource.Name] = struct{}{}
+	}
+
+	// Phase 2: Execute registered validation rules.
+	for _, resource := range resources {
+		for _, rule := range e.rules {
+			if err := ctx.Err(); err != nil {
+				return Report{}, err
 			}
+
+			findings, err := rule.Evaluate(
+				ctx,
+				resource,
+			)
+
+			if err != nil {
+				return Report{}, fmt.Errorf(
+					"rule %s failed for resource %s: %w",
+					rule.Metadata().ID,
+					resource.Name,
+					err,
+				)
+			}
+
+			report.Findings = append(
+				report.Findings,
+				findings...,
+			)
 		}
 	}
+
+	if err := ctx.Err(); err != nil {
+		return Report{}, err
+	}
+
 	return report, nil
+}
+
+func validateResource(resource Resource) error {
+	if strings.TrimSpace(resource.Name) == "" {
+		return fmt.Errorf("resource name must not be empty")
+	}
+
+	quantities := []struct {
+		name  string
+		value *int64
+	}{
+		{"requestMilliCPU", resource.RequestMilliCPU},
+		{"limitMilliCPU", resource.LimitMilliCPU},
+		{"requestMiB", resource.RequestMiB},
+		{"limitMiB", resource.LimitMiB},
+	}
+
+	for _, quantity := range quantities {
+		if quantity.value != nil && *quantity.value < 0 {
+			return fmt.Errorf(
+				"resource %s contains negative quantity: %s",
+				resource.Name,
+				quantity.name,
+			)
+		}
+	}
+
+	return nil
+}
+
+// Backward-compatible entry point for Day 1 callers.
+func Check(resources []Resource) (Report, error) {
+	return CheckContext(
+		context.Background(),
+		resources,
+	)
+}
+
+func CheckContext(
+	ctx context.Context,
+	resources []Resource,
+) (Report, error) {
+	registry, err := DefaultRegistry()
+	if err != nil {
+		return Report{}, err
+	}
+
+	validator, err := New(registry)
+	if err != nil {
+		return Report{}, err
+	}
+
+	return validator.Validate(ctx, resources)
 }
