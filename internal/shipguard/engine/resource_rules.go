@@ -3,7 +3,13 @@ package engine
 import (
 	"context"
 	"fmt"
+
+	"k8s.io/apimachinery/pkg/api/resource"
 )
+
+// --------------------------------------------------
+// SG001: CPU request must not exceed CPU limit.
+// --------------------------------------------------
 
 type CPULimitRule struct{}
 
@@ -21,19 +27,31 @@ func (CPULimitRule) Metadata() Metadata {
 
 func (r CPULimitRule) Evaluate(
 	ctx context.Context,
-	resource Resource,
+	item Resource,
 ) ([]Finding, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 
-	if resource.RequestMilliCPU == nil ||
-		resource.LimitMilliCPU == nil {
+	// Native Kubernetes YAML validation.
+	if item.NativeManifest {
+		return evaluateNativeQuantity(
+			ctx,
+			r.Metadata(),
+			item,
+			item.CPURequestQuantity,
+			item.CPULimitQuantity,
+			"resources.requests.cpu",
+		)
+	}
+
+	if item.RequestMilliCPU == nil ||
+		item.LimitMilliCPU == nil {
 		return nil, nil
 	}
 
-	request := *resource.RequestMilliCPU
-	limit := *resource.LimitMilliCPU
+	request := *item.RequestMilliCPU
+	limit := *item.LimitMilliCPU
 
 	if request <= limit {
 		return nil, nil
@@ -42,13 +60,15 @@ func (r CPULimitRule) Evaluate(
 	return []Finding{
 		{
 			RuleID:   r.Metadata().ID,
-			Resource: resource.Name,
+			Resource: item.Name,
 			Severity: r.Metadata().Severity,
+
 			Message: fmt.Sprintf(
 				"request %d mCPU exceeds limit %d mCPU",
 				request,
 				limit,
 			),
+
 			Evidence: &Evidence{
 				Field:    "resources.requests.cpu",
 				Actual:   request,
@@ -56,10 +76,15 @@ func (r CPULimitRule) Evaluate(
 				Unit:     "mCPU",
 				Operator: "<=",
 			},
-			Remediation: "Review CPU requests and limits.",
+
+			Remediation: "Review CPU requirements and correct the request or limit.",
 		},
 	}, nil
 }
+
+// --------------------------------------------------
+// SG002: Memory request must not exceed memory limit.
+// --------------------------------------------------
 
 type MemoryLimitRule struct{}
 
@@ -77,19 +102,31 @@ func (MemoryLimitRule) Metadata() Metadata {
 
 func (r MemoryLimitRule) Evaluate(
 	ctx context.Context,
-	resource Resource,
+	item Resource,
 ) ([]Finding, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 
-	if resource.RequestMiB == nil ||
-		resource.LimitMiB == nil {
+	// Native Kubernetes YAML validation.
+	if item.NativeManifest {
+		return evaluateNativeQuantity(
+			ctx,
+			r.Metadata(),
+			item,
+			item.MemoryRequestQuantity,
+			item.MemoryLimitQuantity,
+			"resources.requests.memory",
+		)
+	}
+
+	if item.RequestMiB == nil ||
+		item.LimitMiB == nil {
 		return nil, nil
 	}
 
-	request := *resource.RequestMiB
-	limit := *resource.LimitMiB
+	request := *item.RequestMiB
+	limit := *item.LimitMiB
 
 	if request <= limit {
 		return nil, nil
@@ -98,13 +135,15 @@ func (r MemoryLimitRule) Evaluate(
 	return []Finding{
 		{
 			RuleID:   r.Metadata().ID,
-			Resource: resource.Name,
+			Resource: item.Name,
 			Severity: r.Metadata().Severity,
+
 			Message: fmt.Sprintf(
 				"request %d MiB exceeds limit %d MiB",
 				request,
 				limit,
 			),
+
 			Evidence: &Evidence{
 				Field:    "resources.requests.memory",
 				Actual:   request,
@@ -112,7 +151,84 @@ func (r MemoryLimitRule) Evaluate(
 				Unit:     "MiB",
 				Operator: "<=",
 			},
-			Remediation: "Review memory requests and limits.",
+
+			Remediation: "Review memory requirements and correct the request or limit.",
+		},
+	}, nil
+}
+
+// --------------------------------------------------
+// Shared Kubernetes quantity comparison.
+// --------------------------------------------------
+
+func evaluateNativeQuantity(
+	ctx context.Context,
+	meta Metadata,
+	item Resource,
+	request *string,
+	limit *string,
+	field string,
+) ([]Finding, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
+	// Missing requests and limits will be handled
+	// by independent policy rules in Day 5.
+	if request == nil || limit == nil {
+		return nil, nil
+	}
+
+	req, err := resource.ParseQuantity(*request)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"invalid request: %w",
+			err,
+		)
+	}
+
+	lim, err := resource.ParseQuantity(*limit)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"invalid limit: %w",
+			err,
+		)
+	}
+
+	if req.Sign() < 0 || lim.Sign() < 0 {
+		return nil, fmt.Errorf(
+			"negative resource quantity",
+		)
+	}
+
+	// Cmp returns:
+	// -1: request < limit
+	//  0: request == limit
+	//  1: request > limit
+	if req.Cmp(lim) <= 0 {
+		return nil, nil
+	}
+
+	return []Finding{
+		{
+			RuleID:   meta.ID,
+			Resource: item.Name,
+			Severity: meta.Severity,
+
+			Message: fmt.Sprintf(
+				"request %s exceeds limit %s",
+				req.String(),
+				lim.String(),
+			),
+
+			Evidence: &Evidence{
+				Field:            field,
+				ActualQuantity:   req.String(),
+				ExpectedQuantity: lim.String(),
+				Operator:         "<=",
+			},
+
+			Remediation: "Review workload resource requirements and correct the request or limit.",
 		},
 	}, nil
 }

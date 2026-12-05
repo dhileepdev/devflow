@@ -7,11 +7,13 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
+	"strings"
 	"time"
 
 	"example.com/devflow/internal/platform/logging"
 	"example.com/devflow/internal/shipguard/engine"
-
+	"example.com/devflow/internal/shipguard/manifest"
 	"github.com/spf13/cobra"
 )
 
@@ -100,7 +102,7 @@ func newCheckCommand(opts *Options) *cobra.Command {
 	return cmd
 }
 
-func readResources(
+func readLegacyResources(
 	ctx context.Context,
 	path string,
 ) ([]engine.Resource, error) {
@@ -146,4 +148,40 @@ func readResources(
 	}
 
 	return resources, nil
+}
+
+func readResources(
+	ctx context.Context,
+	path string,
+) ([]engine.Resource, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
+	extension := strings.ToLower(
+		filepath.Ext(path),
+	)
+
+	switch extension {
+	case ".yaml", ".yml":
+		file, err := os.Open(path)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"open Kubernetes manifest: %w",
+				err,
+			)
+		}
+		defer file.Close()
+
+		return manifest.Parse(ctx, file)
+
+	case ".json":
+		return readLegacyResources(ctx, path)
+
+	default:
+		return nil, fmt.Errorf(
+			"unsupported input format: %q",
+			extension,
+		)
+	}
 }

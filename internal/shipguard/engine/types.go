@@ -28,11 +28,13 @@ const (
 )
 
 type Evidence struct {
-	Field    string `json:"field"`
-	Actual   int64  `json:"actual"`
-	Expected int64  `json:"expected"`
-	Unit     string `json:"unit"`
-	Operator string `json:"operator"`
+	Field            string `json:"field"`
+	Actual           int64  `json:"actual"`
+	Expected         int64  `json:"expected"`
+	Unit             string `json:"unit"`
+	Operator         string `json:"operator"`
+	ActualQuantity   string `json:"actualQuantity,omitempty"`
+	ExpectedQuantity string `json:"expectedQuantity,omitempty"`
 }
 
 type Finding struct {

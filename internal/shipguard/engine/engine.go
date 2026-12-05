@@ -7,11 +7,27 @@ import (
 )
 
 type Resource struct {
+	// Legacy JSON resource representation.
 	Name            string `json:"name"`
 	RequestMilliCPU *int64 `json:"requestMilliCPU"`
 	LimitMilliCPU   *int64 `json:"limitMilliCPU"`
 	RequestMiB      *int64 `json:"requestMiB"`
 	LimitMiB        *int64 `json:"limitMiB"`
+
+	// Native Kubernetes resource quantities.
+	CPURequestQuantity    *string `json:"-"`
+	CPULimitQuantity      *string `json:"-"`
+	MemoryRequestQuantity *string `json:"-"`
+	MemoryLimitQuantity   *string `json:"-"`
+
+	// Input source identifier.
+	NativeManifest bool `json:"-"`
+
+	// Kubernetes workload metadata.
+	Kind          string `json:"-"`
+	Namespace     string `json:"-"`
+	ContainerName string `json:"-"`
+	ContainerType string `json:"-"`
 }
 
 type Engine struct {
