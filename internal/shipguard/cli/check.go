@@ -11,9 +11,11 @@ import (
 	"strings"
 	"time"
 
+	"example.com/devflow/internal/platform/executil"
 	"example.com/devflow/internal/platform/logging"
 	"example.com/devflow/internal/shipguard/engine"
 	"example.com/devflow/internal/shipguard/manifest"
+	"example.com/devflow/internal/shipguard/schema"
 	"github.com/spf13/cobra"
 )
 
@@ -21,6 +23,13 @@ func newCheckCommand(opts *Options) *cobra.Command {
 	var path string
 	var ruleIDs []string
 	var policyPath string
+	var chartPath string
+	var valuesFiles []string
+	var namespace string
+	var releaseName string
+	var kubeVersion string
+	var enableSchema bool
+	var schemaLocation string
 
 	cmd := &cobra.Command{
 		Use:   "check",
@@ -58,10 +67,31 @@ func newCheckCommand(opts *Options) *cobra.Command {
 				"namespace", cfg.Namespace,
 			)
 
-			resources, err := readResources(ctx, path)
-			if err != nil {
-				return err
+			runner := executil.OSRunner{
+				MaxOutputBytes: 4 << 20,
 			}
+
+			input, err := loadCheckInput(
+				cmd.Context(),
+				checkInputOptions{
+					File:        path,
+					Chart:       chartPath,
+					Values:      valuesFiles,
+					Namespace:   namespace,
+					ReleaseName: releaseName,
+					KubeVersion: kubeVersion,
+				},
+				runner,
+			)
+
+			if err != nil {
+				return fmt.Errorf(
+					"load validation input: %w",
+					err,
+				)
+			}
+
+			resources := input.Resources
 
 			policy, err := loadResourcePolicy(policyPath)
 			if err != nil {
@@ -113,7 +143,68 @@ func newCheckCommand(opts *Options) *cobra.Command {
 				"info", report.Count(engine.SeverityInfo),
 			)
 
-			if report.HasErrors() {
+			flagNamespace, err := cmd.Flags().GetString("namespace")
+
+			if err != nil {
+				return err
+			}
+
+			fmt.Fprintf(
+				cmd.ErrOrStderr(),
+				"DEBUG: flag=%q variable=%q changed=%t\n",
+				flagNamespace,
+				namespace,
+				cmd.Flags().Changed("namespace"),
+			)
+
+			schemaFailed := false
+
+			if enableSchema {
+				if len(input.Rendered) == 0 {
+					return fmt.Errorf(
+						"schema validation requires native Kubernetes manifests",
+					)
+				}
+
+				validator := schema.Validator{
+					Runner: runner,
+				}
+
+				schemaReport, err := validator.Validate(
+					cmd.Context(),
+					input.Rendered,
+					schema.Options{
+						KubeVersion:    kubeVersion,
+						SchemaLocation: schemaLocation,
+					},
+				)
+
+				if err != nil {
+					return err
+				}
+
+				schemaFailed = schemaReport.HasViolations()
+
+				fmt.Fprintf(
+					cmd.ErrOrStderr(),
+					"Schema validation: valid=%d invalid=%d\n",
+					schemaReport.Summary.Valid,
+					schemaReport.Summary.Invalid,
+				)
+
+				for _, item := range schemaReport.Resources {
+					if item.Status == "statusInvalid" {
+						fmt.Fprintf(
+							cmd.ErrOrStderr(),
+							"Schema violation: %s/%s\n",
+							item.Kind,
+							item.Name,
+						)
+					}
+				}
+			}
+
+			if report.HasErrors() || schemaFailed {
 				return &ExitError{Code: 1}
 			}
 			return nil
@@ -124,8 +215,6 @@ func newCheckCommand(opts *Options) *cobra.Command {
 		&path, "file", "",
 		"Path to deployment JSON",
 	)
-
-	_ = cmd.MarkFlagRequired("file")
 
 	cmd.Flags().StringSliceVar(
 		&ruleIDs,
@@ -139,6 +228,47 @@ func newCheckCommand(opts *Options) *cobra.Command {
 		"policy",
 		"",
 		"Path to resource policy YAML",
+	)
+	cmd.Flags().StringVar(
+		&chartPath,
+		"chart", "",
+		"Path to a local Helm chart",
+	)
+
+	cmd.Flags().StringSliceVar(
+		&valuesFiles,
+		"values", nil,
+		"Helm values files in precedence order",
+	)
+
+	cmd.Flags().StringVar(
+		&namespace,
+		"namespace", "default",
+		"Target Kubernetes namespace",
+	)
+
+	cmd.Flags().StringVar(
+		&releaseName,
+		"release-name", "shipguard",
+		"Helm release name for rendering",
+	)
+
+	cmd.Flags().StringVar(
+		&kubeVersion,
+		"kube-version", "1.31.0",
+		"Target Kubernetes version",
+	)
+
+	cmd.Flags().BoolVar(
+		&enableSchema,
+		"schema", false,
+		"Enable strict Kubernetes schema validation",
+	)
+
+	cmd.Flags().StringVar(
+		&schemaLocation,
+		"schema-location", "",
+		"Trusted Kubernetes schema location",
 	)
 
 	return cmd

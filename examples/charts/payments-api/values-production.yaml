@@ -1,0 +1,9 @@
+replicaCount: 4
+
+resources:
+  requests:
+    cpu: "800m"
+    memory: "768Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
