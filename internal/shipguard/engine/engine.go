@@ -28,6 +28,7 @@ type Resource struct {
 	Namespace     string `json:"-"`
 	ContainerName string `json:"-"`
 	ContainerType string `json:"-"`
+	WorkloadName  string `json:"-"`
 }
 
 type Engine struct {
@@ -51,11 +52,32 @@ func New(registry *Registry) (*Engine, error) {
 }
 
 func DefaultRegistry() (*Registry, error) {
+	return RegistryWithPolicy(
+		DefaultResourcePolicy(),
+	)
+}
+
+func RegistryWithPolicy(
+	policy ResourcePolicy,
+) (*Registry, error) {
+	if err := policy.Validate(); err != nil {
+		return nil, fmt.Errorf(
+			"invalid resource policy: %w",
+			err,
+		)
+	}
+
 	registry := NewRegistry()
 
 	rules := []Rule{
 		CPULimitRule{},
 		MemoryLimitRule{},
+		RequiredRequestsRule{
+			Policy: policy,
+		},
+		RequiredLimitsRule{
+			Policy: policy,
+		},
 	}
 
 	for _, rule := range rules {

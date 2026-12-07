@@ -249,6 +249,7 @@ func extractContainer(
 		),
 		Kind:           obj.GetKind(),
 		Namespace:      namespace,
+		WorkloadName:   obj.GetName(),
 		ContainerName:  name,
 		ContainerType:  containerType,
 		NativeManifest: true,

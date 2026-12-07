@@ -1,0 +1,12 @@
+requireCPURequest: true
+requireMemoryRequest: true
+
+requireCPULimit: false
+requireMemoryLimit: true
+
+includeInitContainers: false
+
+requestSeverity: warning
+limitSeverity: warning
+
+exemptions: []

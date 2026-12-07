@@ -35,6 +35,8 @@ type Evidence struct {
 	Operator         string `json:"operator"`
 	ActualQuantity   string `json:"actualQuantity,omitempty"`
 	ExpectedQuantity string `json:"expectedQuantity,omitempty"`
+	ActualState      string `json:"actualState,omitempty"`
+	ExpectedState    string `json:"expectedState,omitempty"`
 }
 
 type Finding struct {

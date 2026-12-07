@@ -19,6 +19,8 @@ import (
 
 func newCheckCommand(opts *Options) *cobra.Command {
 	var path string
+	var ruleIDs []string
+	var policyPath string
 
 	cmd := &cobra.Command{
 		Use:   "check",
@@ -61,7 +63,33 @@ func newCheckCommand(opts *Options) *cobra.Command {
 				return err
 			}
 
-			report, err := engine.CheckContext(ctx, resources)
+			policy, err := loadResourcePolicy(policyPath)
+			if err != nil {
+				return fmt.Errorf("load resource policy: %w", err)
+			}
+
+			registry, err := engine.RegistryWithPolicy(policy)
+			if err != nil {
+				return err
+			}
+
+			registry, err = engine.SelectRegistry(
+				registry,
+				ruleIDs,
+			)
+			if err != nil {
+				return err
+			}
+
+			validator, err := engine.New(registry)
+			if err != nil {
+				return err
+			}
+
+			report, err := validator.Validate(
+				cmd.Context(),
+				resources,
+			)
 			if err != nil {
 				return err
 			}
@@ -98,6 +126,20 @@ func newCheckCommand(opts *Options) *cobra.Command {
 	)
 
 	_ = cmd.MarkFlagRequired("file")
+
+	cmd.Flags().StringSliceVar(
+		&ruleIDs,
+		"rules",
+		nil,
+		"Comma-separated validation rule IDs",
+	)
+
+	cmd.Flags().StringVar(
+		&policyPath,
+		"policy",
+		"",
+		"Path to resource policy YAML",
+	)
 
 	return cmd
 }

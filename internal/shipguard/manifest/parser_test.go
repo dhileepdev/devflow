@@ -120,7 +120,24 @@ spec:
 		t.Fatal(err)
 	}
 
-	report, err := engine.Check(items)
+	registry := engine.NewRegistry()
+
+	if err := registry.Register(
+		engine.MemoryLimitRule{},
+	); err != nil {
+		t.Fatal(err)
+	}
+
+	validator, err := engine.New(registry)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	report, err := validator.Validate(
+		context.Background(),
+		items,
+	)
+
 	if err != nil {
 		t.Fatal(err)
 	}
