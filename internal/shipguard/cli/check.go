@@ -25,7 +25,6 @@ func newCheckCommand(opts *Options) *cobra.Command {
 	var policyPath string
 	var chartPath string
 	var valuesFiles []string
-	var namespace string
 	var releaseName string
 	var kubeVersion string
 	var enableSchema bool
@@ -72,12 +71,12 @@ func newCheckCommand(opts *Options) *cobra.Command {
 			}
 
 			input, err := loadCheckInput(
-				cmd.Context(),
+				ctx,
 				checkInputOptions{
 					File:        path,
 					Chart:       chartPath,
 					Values:      valuesFiles,
-					Namespace:   namespace,
+					Namespace:   cfg.Namespace,
 					ReleaseName: releaseName,
 					KubeVersion: kubeVersion,
 				},
@@ -117,7 +116,7 @@ func newCheckCommand(opts *Options) *cobra.Command {
 			}
 
 			report, err := validator.Validate(
-				cmd.Context(),
+				ctx,
 				resources,
 			)
 			if err != nil {
@@ -153,7 +152,7 @@ func newCheckCommand(opts *Options) *cobra.Command {
 				cmd.ErrOrStderr(),
 				"DEBUG: flag=%q variable=%q changed=%t\n",
 				flagNamespace,
-				namespace,
+				cfg.Namespace,
 				cmd.Flags().Changed("namespace"),
 			)
 
@@ -171,7 +170,7 @@ func newCheckCommand(opts *Options) *cobra.Command {
 				}
 
 				schemaReport, err := validator.Validate(
-					cmd.Context(),
+					ctx,
 					input.Rendered,
 					schema.Options{
 						KubeVersion:    kubeVersion,
@@ -239,12 +238,6 @@ func newCheckCommand(opts *Options) *cobra.Command {
 		&valuesFiles,
 		"values", nil,
 		"Helm values files in precedence order",
-	)
-
-	cmd.Flags().StringVar(
-		&namespace,
-		"namespace", "default",
-		"Target Kubernetes namespace",
 	)
 
 	cmd.Flags().StringVar(
