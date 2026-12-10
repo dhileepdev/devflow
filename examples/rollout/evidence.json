@@ -1,0 +1,62 @@
+{
+  "evidence": {
+    "namespace": "payments",
+    "workload": "payments-api",
+    "capturedAt": "2026-12-10T04:00:00Z",
+    "complete": true,
+    "existingReplicas": 4,
+    "desiredReplicas": 6,
+    "oldPerPod": {
+      "requests.cpu": "500m",
+      "requests.memory": "512Mi"
+    },
+    "newPerPod": {
+      "requests.cpu": "750m",
+      "requests.memory": "768Mi"
+    },
+    "attributedUsage": {
+      "requests.cpu": "2",
+      "requests.memory": "2Gi",
+      "pods": "4"
+    },
+    "namespaceUsed": {
+      "requests.cpu": "5",
+      "requests.memory": "10Gi",
+      "pods": "14"
+    },
+    "namespaceHard": {
+      "requests.cpu": "8",
+      "requests.memory": "16Gi",
+      "pods": "20"
+    },
+    "terminationAllowance": 0,
+    "strategy": {
+      "maxSurge": "25%",
+      "maxUnavailable": "25%"
+    }
+  },
+  "podSpec": {
+    "containers": [
+      {
+        "name": "api",
+        "image": "nginx:1.27",
+        "envFrom": [
+          {
+            "configMapRef": {
+              "name": "payments-config"
+            }
+          },
+          {
+            "secretRef": {
+              "name": "database-credentials"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "inventory": {
+    "ConfigMap/payments-config": "PRESENT",
+    "Secret/database-credentials": "PRESENT"
+  }
+}
