@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "context": "kind-shipguard-lab",
+  "namespace": "payments",
+  "startedAt": "2026-12-09T03:59:59Z",
+  "completedAt": "2026-12-09T04:00:00Z",
+  "quotaResourceVersion": "100",
+  "limitResourceVersion": "101",
+  "quotas": [
+    {
+      "name": "payments-budget",
+      "specHard": {
+        "requests.cpu": "8",
+        "requests.memory": "16Gi",
+        "limits.memory": "24Gi",
+        "pods": "20"
+      },
+      "hard": {
+        "requests.cpu": "8",
+        "requests.memory": "16Gi",
+        "limits.memory": "24Gi",
+        "pods": "20"
+      },
+      "used": {
+        "requests.cpu": "6",
+        "requests.memory": "10Gi",
+        "limits.memory": "18Gi",
+        "pods": "17"
+      }
+    }
+  ],
+  "limits": []
+}
