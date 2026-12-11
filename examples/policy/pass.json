@@ -1,0 +1,29 @@
+{
+  "environment": "production",
+  "workload": {
+    "kind": "Deployment",
+    "name": "payments-api",
+    "namespace": "payments",
+    "labels": {
+      "platform.company.io/owner": "payments-team"
+    },
+    "containers": [
+      {
+        "name": "api",
+        "image": "registry.company.internal/payments@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "registry": "registry.company.internal",
+        "digestPinned": true,
+        "privileged": false,
+        "runAsNonRoot": true,
+        "requests": {
+          "cpu": "500m",
+          "memory": "512Mi"
+        },
+        "limits": {
+          "cpu": "1",
+          "memory": "1Gi"
+        }
+      }
+    ]
+  }
+}

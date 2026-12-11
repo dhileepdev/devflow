@@ -1,0 +1,23 @@
+{
+  "environment": "production",
+  "workload": {
+    "kind": "Deployment",
+    "name": "payments-api",
+    "namespace": "payments",
+    "labels": {},
+    "containers": [
+      {
+        "name": "api",
+        "image": "docker.io/company/payments:latest",
+        "registry": "docker.io",
+        "digestPinned": false,
+        "privileged": true,
+        "runAsNonRoot": false,
+        "requests": {
+          "cpu": "500m"
+        },
+        "limits": {}
+      }
+    ]
+  }
+}
