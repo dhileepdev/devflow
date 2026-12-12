@@ -1,0 +1,130 @@
+{
+  ".agents/skills/backend-engineer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "97b2efc8167c1c9a0a9126830d16a7c9bca133cdaa9948b0b0235734be7d76ad"
+  },
+  ".agents/skills/devops-engineer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "567342ccd646031c89187585bd88d92e943d45db148496b3695cbfbc56952762"
+  },
+  ".agents/skills/frontend-engineer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "69dafbc1234e415a911e42635bb8e13ccdb34b39bda2253f93a8ba16d32ae06f"
+  },
+  ".agents/skills/idea-validator/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "4b2b034f4b194fe39a134ce431178045c9e7e0dfee9359af6067cc480d7740b4"
+  },
+  ".agents/skills/product-manager/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "766e972eff8bada37688d6f823edbb5c0c23097a2ef728c722734fd485be9e3f"
+  },
+  ".agents/skills/qa-engineer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "5a7b21e01e006250f51d460b3156abd574f499c708980e28da4f38ccf7d97097"
+  },
+  ".agents/skills/security-reviewer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "88870cf3e7a54e8532eb262418608e057c41605fb8b110d4896d3cf22e2a1b4e"
+  },
+  ".agents/skills/solution-architect/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "16458bd01f5ca36eb93fb1ad468747d8d41bc35d8a55d212bfa4f95a951fef4b"
+  },
+  ".claude/skills/backend-engineer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "97b2efc8167c1c9a0a9126830d16a7c9bca133cdaa9948b0b0235734be7d76ad"
+  },
+  ".claude/skills/devops-engineer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "567342ccd646031c89187585bd88d92e943d45db148496b3695cbfbc56952762"
+  },
+  ".claude/skills/frontend-engineer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "69dafbc1234e415a911e42635bb8e13ccdb34b39bda2253f93a8ba16d32ae06f"
+  },
+  ".claude/skills/idea-validator/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "4b2b034f4b194fe39a134ce431178045c9e7e0dfee9359af6067cc480d7740b4"
+  },
+  ".claude/skills/product-manager/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "766e972eff8bada37688d6f823edbb5c0c23097a2ef728c722734fd485be9e3f"
+  },
+  ".claude/skills/qa-engineer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "5a7b21e01e006250f51d460b3156abd574f499c708980e28da4f38ccf7d97097"
+  },
+  ".claude/skills/security-reviewer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "88870cf3e7a54e8532eb262418608e057c41605fb8b110d4896d3cf22e2a1b4e"
+  },
+  ".claude/skills/solution-architect/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "16458bd01f5ca36eb93fb1ad468747d8d41bc35d8a55d212bfa4f95a951fef4b"
+  },
+  ".cursor/skills/backend-engineer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "97b2efc8167c1c9a0a9126830d16a7c9bca133cdaa9948b0b0235734be7d76ad"
+  },
+  ".cursor/skills/devops-engineer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "567342ccd646031c89187585bd88d92e943d45db148496b3695cbfbc56952762"
+  },
+  ".cursor/skills/frontend-engineer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "69dafbc1234e415a911e42635bb8e13ccdb34b39bda2253f93a8ba16d32ae06f"
+  },
+  ".cursor/skills/idea-validator/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "4b2b034f4b194fe39a134ce431178045c9e7e0dfee9359af6067cc480d7740b4"
+  },
+  ".cursor/skills/product-manager/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "766e972eff8bada37688d6f823edbb5c0c23097a2ef728c722734fd485be9e3f"
+  },
+  ".cursor/skills/qa-engineer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "5a7b21e01e006250f51d460b3156abd574f499c708980e28da4f38ccf7d97097"
+  },
+  ".cursor/skills/security-reviewer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "88870cf3e7a54e8532eb262418608e057c41605fb8b110d4896d3cf22e2a1b4e"
+  },
+  ".cursor/skills/solution-architect/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "16458bd01f5ca36eb93fb1ad468747d8d41bc35d8a55d212bfa4f95a951fef4b"
+  },
+  ".gemini/skills/backend-engineer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "97b2efc8167c1c9a0a9126830d16a7c9bca133cdaa9948b0b0235734be7d76ad"
+  },
+  ".gemini/skills/devops-engineer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "567342ccd646031c89187585bd88d92e943d45db148496b3695cbfbc56952762"
+  },
+  ".gemini/skills/frontend-engineer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "69dafbc1234e415a911e42635bb8e13ccdb34b39bda2253f93a8ba16d32ae06f"
+  },
+  ".gemini/skills/idea-validator/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "4b2b034f4b194fe39a134ce431178045c9e7e0dfee9359af6067cc480d7740b4"
+  },
+  ".gemini/skills/product-manager/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "766e972eff8bada37688d6f823edbb5c0c23097a2ef728c722734fd485be9e3f"
+  },
+  ".gemini/skills/qa-engineer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "5a7b21e01e006250f51d460b3156abd574f499c708980e28da4f38ccf7d97097"
+  },
+  ".gemini/skills/security-reviewer/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "88870cf3e7a54e8532eb262418608e057c41605fb8b110d4896d3cf22e2a1b4e"
+  },
+  ".gemini/skills/solution-architect/SKILL.md": {
+    "version": "0.3.1",
+    "sha256": "16458bd01f5ca36eb93fb1ad468747d8d41bc35d8a55d212bfa4f95a951fef4b"
+  }
+}

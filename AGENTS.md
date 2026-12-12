@@ -11,3 +11,69 @@ Read PRD, DESIGN, ARCHITECTURE, API, DATABASE, SECURITY and IMPLEMENTATION befor
 - Run gofmt, go vet ./..., go test -race ./... and go build ./cmd/shipguard before completion.
 - Update relevant docs and implementation status; record material decisions in docs/adr.
 - Never commit credentials, generated binaries or local kubeconfigs.
+
+
+## Kubernetes integration constraints
+
+- Require explicit Kubernetes context selection.
+- Scope all collection to the requested namespace.
+- Use the minimum required API verbs.
+- Never add write operations to read-only collectors.
+- Use fake Kubernetes clients for unit tests.
+- Test authorization using an isolated local cluster.
+- Treat incomplete evidence as an operational error.
+- Do not log kubeconfig credentials or tokens.
+- Do not send raw cluster snapshots to an LLM.
+- Preserve resource quantities using Kubernetes types.
+
+## Resource evaluation invariants
+
+- Use resource.Quantity for resource arithmetic.
+- Never silently ignore unsupported quota semantics.
+- Never treat missing usage as zero usage.
+- Do not mutate workload or snapshot inputs.
+- Evaluate multiple ResourceQuotas independently.
+- Require explicit namespace matching.
+- Preserve deterministic finding ordering.
+- Keep collection separate from evaluation.
+- Never reduce resource requests automatically.
+- AI-generated advice cannot override policy findings.
+- Do not claim successful Kubernetes admission.
+
+## Rollout evaluation invariants
+
+- Use controller owner UIDs for workload attribution.
+- Never infer ownership from labels alone.
+- Never subtract desired replicas as actual usage.
+- Use Kubernetes-native resource quantities.
+- Resolve rollout percentage rounding correctly.
+- Keep terminating Pod allowances explicit.
+- Treat unsupported quota semantics as UNKNOWN.
+- Never grant Secret read access merely for existence.
+- Never automatically reduce availability settings.
+- Never describe modeled capacity as reserved capacity.
+- AI advice cannot override deterministic findings.
+
+## Rego test fixture invariants
+
+- Use json.patch for precise nested fixture mutations.
+- Do not use object.union to clear nested objects.
+- Assert fixture mutations before policy evaluation.
+- Test both compliant and noncompliant workloads.
+- Test missing, empty and invalid field values.
+- Assert exact violation counts where appropriate.
+- A passing test must exercise the intended condition.
+
+## Policy evaluation invariants
+
+- Use Rego v1 syntax.
+- Preserve stable policy identifiers.
+- Never treat undefined decisions as PASS.
+- Never execute unreviewed policies with credentials.
+- Derive policy input from actual workload manifests.
+- Resolve environments from trusted configuration.
+- Compare registry names exactly.
+- Preserve deterministic finding order.
+- Keep native resource calculations in Go.
+- AI advice cannot override policy violations.
+- Every policy change requires positive and negative tests.

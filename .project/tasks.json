@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "tasks": {
+    "DF-001": {
+      "id": "DF-001",
+      "title": "Verify current implementation",
+      "dependencies": null,
+      "status": "verified",
+      "check": "go test ./...",
+      "evidence": "2026-12-12T18:05:29Z command=\"go test ./...\" result=\u003cnil\u003e",
+      "fingerprint": "0191ddb421af715506cb20080cec317d2898ebeca59f529af50716be94837d10"
+    },
+    "DF-010": {
+      "id": "DF-010",
+      "title": "Improve workload policy validation tests",
+      "dependencies": null,
+      "status": "pending",
+      "check": "go test ./..."
+    }
+  }
+}

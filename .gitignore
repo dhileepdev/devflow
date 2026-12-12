@@ -1,3 +1,6 @@
 bin/
 /shipguard
 .env
+
+.coverage
+coverage.out
