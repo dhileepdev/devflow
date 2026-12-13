@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "toolVersion": "0.1.0",
+  "status": "complete",
+  "rules": [
+    {
+      "id": "POL005",
+      "name": "Required production limits",
+      "description": "Production containers must declare required resource limits.",
+      "severity": "error"
+    },
+    {
+      "id": "SG003",
+      "name": "Required resource requests",
+      "description": "Containers should declare required resource requests.",
+      "severity": "warning"
+    }
+  ],
+  "findings": [
+    {
+      "ruleId": "POL005",
+      "severity": "error",
+      "message": "Production requires a memory limit",
+      "subject": "Deployment/payments/api/memory-limit",
+      "location": {
+        "path": "services/payments/deployment.yaml",
+        "line": 32
+      }
+    },
+    {
+      "ruleId": "POL005",
+      "severity": "error",
+      "message": "Production requires a CPU limit",
+      "subject": "Deployment/payments/api/cpu-limit",
+      "location": {
+        "path": "services/payments/deployment.yaml",
+        "line": 32
+      }
+    },
+    {
+      "ruleId": "SG003",
+      "severity": "warning",
+      "message": "CPU request is missing",
+      "subject": "Deployment/payments/api/cpu-request",
+      "location": {
+        "path": "services/payments/deployment.yaml",
+        "line": 28
+      }
+    }
+  ]
+}

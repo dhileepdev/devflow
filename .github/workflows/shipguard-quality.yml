@@ -1,0 +1,149 @@
+name: ShipGuard Quality
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shipguard-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go-quality:
+    name: Go quality (${{ matrix.os }})
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Verify dependencies
+        run: |
+          go mod download
+          go mod verify
+
+      - name: Check module consistency
+        run: |
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
+
+      - name: Check formatting
+        shell: bash
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [[ -n "$unformatted" ]]; then
+            printf '%s\n' "$unformatted"
+            exit 1
+          fi
+
+      - name: Static analysis
+        run: go vet ./...
+
+      - name: Unit tests
+        run: go test -mod=readonly -count=1 ./...
+
+      - name: Race detection
+        run: go test -mod=readonly -race ./...
+
+      - name: Build binaries
+        run: |
+          mkdir -p bin
+          go build -trimpath -o bin/shipguard ./cmd/shipguard
+          go build -trimpath -o bin/report-lab ./cmd/report-lab
+
+  reporting-contract:
+    name: Reporting contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build reporting laboratory
+        run: |
+          mkdir -p bin reports
+          go build -trimpath -o bin/report-lab ./cmd/report-lab
+
+      - name: Verify policy violation exit code
+        shell: bash
+        run: |
+          rc=0
+
+          ./bin/report-lab \
+            --input examples/reporting/report.json \
+            --output reports/violations.sarif || rc=$?
+
+          test "$rc" -eq 1
+          test -s reports/violations.sarif
+
+      - name: Verify successful execution
+        run: |
+          ./bin/report-lab \
+            --input examples/reporting/passing.json \
+            --output reports/passing.sarif
+
+      - name: Verify incomplete execution
+        shell: bash
+        run: |
+          jq '.status = "partial"' \
+            examples/reporting/passing.json \
+            > reports/partial.json
+
+          rc=0
+
+          ./bin/report-lab \
+            --input reports/partial.json \
+            --output reports/partial.sarif || rc=$?
+
+          test "$rc" -eq 2
+
+      - name: Validate reporting structure
+        run: |
+          jq -e '.version == "2.1.0"' \
+            reports/violations.sarif
+
+          jq -e '.runs[0].results | length == 3' \
+            reports/violations.sarif
+
+          jq -e '.runs[0].invocations[0].executionSuccessful == false' \
+            reports/partial.sarif
+
+      - name: Upload reporting test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shipguard-reporting-contract
+          path: reports/*.sarif
+          retention-days: 7
+          if-no-files-found: warn

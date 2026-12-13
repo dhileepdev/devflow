@@ -77,3 +77,19 @@ Read PRD, DESIGN, ARCHITECTURE, API, DATABASE, SECURITY and IMPLEMENTATION befor
 - Keep native resource calculations in Go.
 - AI advice cannot override policy violations.
 - Every policy change requires positive and negative tests.
+
+## Reporting and CI invariants
+
+- Keep deterministic validation separate from AI.
+- Never treat incomplete execution as success.
+- Preserve stable rule identifiers.
+- Recompute finding fingerprints internally.
+- Use distinct subjects for distinct violations.
+- Reject conflicting finding identities.
+- Sort findings before serialization.
+- Never fabricate source locations.
+- Never include raw credentials in reports.
+- Preserve evidence before failing CI.
+- Do not use untrusted reports as deployment approval.
+- Do not enable selective enforcement until trusted
+  inventory and dependency reconciliation are verified.
