@@ -73,7 +73,7 @@ jobs:
           go build -trimpath -o bin/shipguard ./cmd/shipguard
           go build -trimpath -o bin/report-lab ./cmd/report-lab
 
-  reporting-contract:
+ reporting-contract:
     name: Reporting contract
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -147,3 +147,51 @@ jobs:
           path: reports/*.sarif
           retention-days: 7
           if-no-files-found: warn
+
+    policy-reporting-integration:
+      name: Policy reporting integration
+      runs-on: ubuntu-latest
+      timeout-minutes: 15
+
+      permissions:
+        contents: read
+
+      steps:
+        - name: Checkout
+          uses: actions/checkout@v4
+          with:
+            persist-credentials: false
+
+        - name: Setup Go
+          uses: actions/setup-go@v5
+          with:
+            go-version-file: go.mod
+            cache: true
+
+        - name: Verify dependencies
+          run: |
+            go mod download
+            go mod verify
+
+        - name: Adapter tests
+          run: |
+            go test -mod=readonly -count=1 \
+              ./internal/shipguard/adapters/...
+
+        - name: Adapter race tests
+          run: |
+            go test -mod=readonly -race \
+              ./internal/shipguard/adapters/...
+
+        - name: Policy reporting integration
+          run: |
+            bash scripts/ci/verify-policy-reporting.sh
+
+        - name: Upload integration evidence
+          if: always()
+          uses: actions/upload-artifact@v4
+          with:
+            name: policy-reporting-integration
+            path: reports/policy-integration/
+            retention-days: 7
+            if-no-files-found: warn

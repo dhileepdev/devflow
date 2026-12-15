@@ -55,3 +55,30 @@ External developer tooling can consume SARIF.
 Engine adapters require explicit source mapping.
 
 No database or AI dependency is introduced.
+
+## Policy evaluator integration
+
+The policy evaluator remains the authoritative
+source of deterministic policy decisions.
+
+A dedicated adapter translates policy decisions
+into the normalized reporting contract.
+
+PASS decisions must not contain violations.
+
+FAIL decisions must contain blocking violations.
+
+UNKNOWN decisions must produce a failed execution
+status and must never permit deployment.
+
+Distinct violated properties require distinct
+semantic finding identities.
+
+Source locations must not be fabricated.
+
+The laboratory executable validates normalized
+workload fixtures. It is not a production
+deployment approval mechanism.
+
+Production enforcement requires input derived
+from immutable workload artifacts.
