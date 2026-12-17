@@ -1,0 +1,22 @@
+[
+  {
+    "ruleId": "SG001",
+    "severity": "error",
+    "subject": "Deployment/payments/api/api"
+  },
+  {
+    "ruleId": "POL005",
+    "severity": "error",
+    "subject": "Deployment/payments/api/api"
+  },
+  {
+    "ruleId": "POL007",
+    "severity": "error",
+    "subject": "Deployment/payments/api/api"
+  },
+  {
+    "ruleId": "POL005",
+    "severity": "error",
+    "subject": "Deployment/payments/worker/worker"
+  }
+]
