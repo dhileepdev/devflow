@@ -1,0 +1,60 @@
+name: ShipGuard Release Candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Alpha release candidate version
+        required: true
+        default: v0.1.0-alpha.1
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Verify dependencies
+        run: go mod verify
+
+      - name: Static analysis
+        run: go vet ./...
+
+      - name: Unit tests
+        run: go test -count=1 ./...
+
+      - name: Race detection
+        run: go test -race ./...
+
+      - name: Build release candidate
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          bash scripts/release/build.sh "$RELEASE_VERSION"
+
+      - name: Verify archives
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          bash scripts/release/verify.sh "$RELEASE_VERSION"
+
+      - name: Upload candidate artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: shipguard-release-candidate
+          path: dist/
+          retention-days: 14
+          if-no-files-found: error
