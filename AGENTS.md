@@ -93,3 +93,61 @@ Read PRD, DESIGN, ARCHITECTURE, API, DATABASE, SECURITY and IMPLEMENTATION befor
 - Do not use untrusted reports as deployment approval.
 - Do not enable selective enforcement until trusted
   inventory and dependency reconciliation are verified.
+
+
+## Policy reporting adapter invariants
+
+- Adapters translate evidence; they do not evaluate policy.
+- Never suppress deterministic policy violations.
+- Never convert UNKNOWN into PASS.
+- Reject inconsistent decisions.
+- Reject unknown rule IDs and unsupported severities.
+- Preserve workload and container identities.
+- Use distinct identities for distinct properties.
+- Never fabricate source locations.
+- Generate reports in fresh execution directories.
+- Keep AI outside deterministic enforcement.
+- Do not treat normalized JSON fixtures as proof
+  of actual Kubernetes workload compliance.
+
+
+## AI remediation invariants
+
+- Deterministic validation remains authoritative.
+- AI integration is disabled by default.
+- Curated guidance must work offline.
+- External providers receive approved evidence only.
+- Never send secrets or unrestricted workload data.
+- Never execute model-generated commands.
+- Reject malformed or unrelated suggestions.
+- Preserve deterministic guidance on provider failure.
+- Never replace deployment validation exit codes.
+- Require human review and deterministic revalidation.
+- Clearly distinguish simulated providers from real AI.
+
+## Unified validation invariants
+
+- Required validators must be explicitly declared.
+- Missing required validators must block deployment.
+- Execution completeness is independent of compliance.
+- Preserve confirmed blocking violations.
+- Never convert UNKNOWN into PASS.
+- Validate captured artifact bytes.
+- Do not confuse artifact identity with trust.
+- Do not duplicate validator business logic.
+- Keep AI remediation outside enforcement.
+- Never enable production approval using lab fixtures.
+- Never mark implementation complete without tests.
+
+## Release engineering invariants
+
+- Never publish from a dirty working tree.
+- Never equate curriculum completion with release readiness.
+- Never claim unexecuted tests passed.
+- Never bypass missing mandatory validators.
+- Never treat missing security tools as successful scans.
+- Preserve release artifact identity.
+- Use pinned and reviewed CI dependencies.
+- Require human approval for release publication.
+- Publish known limitations with alpha releases.
+- Keep deterministic enforcement independent of AI.
