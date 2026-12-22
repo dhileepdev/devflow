@@ -16,6 +16,13 @@
       "dependencies": null,
       "status": "pending",
       "check": "go test ./..."
+    },
+    "DF-041": {
+      "id": "DF-041",
+      "title": "Verify hardened workflow",
+      "dependencies": null,
+      "status": "pending",
+      "check": "go test ./..."
     }
   }
 }

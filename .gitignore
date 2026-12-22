@@ -4,3 +4,9 @@ bin/
 
 .coverage
 coverage.out
+
+# Generated validation and benchmark reports
+/reports/
+
+# Generated release artifacts
+/dist/
