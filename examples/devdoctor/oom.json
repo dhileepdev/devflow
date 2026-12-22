@@ -1,0 +1,47 @@
+{
+  "version": "devdoctor/v1alpha1",
+  "target": {
+    "context": "development",
+    "namespace": "payments",
+    "kind": "deployment",
+    "name": "payments-api"
+  },
+  "status": "DIAGNOSED",
+  "complete": true,
+  "evidence": [
+    {
+      "id": "E001",
+      "source": "kubernetes.containerStatus",
+      "subject": "payments-api/app",
+      "signal": "terminationReason",
+      "value": "OOMKilled"
+    },
+    {
+      "id": "E002",
+      "source": "kubernetes.containerStatus",
+      "subject": "payments-api/app",
+      "signal": "restartCount",
+      "value": "7"
+    },
+    {
+      "id": "E003",
+      "source": "kubernetes.containerSpec",
+      "subject": "payments-api/app",
+      "signal": "memoryLimit",
+      "value": "256Mi"
+    }
+  ],
+  "findings": [
+    {
+      "ruleId": "DD001",
+      "title": "Container memory exhaustion",
+      "confidence": "HIGH",
+      "evidenceIds": ["E001", "E002", "E003"],
+      "nextSteps": [
+        "Inspect memory usage before termination.",
+        "Compare resource configuration with the previous deployment.",
+        "Investigate application memory allocation."
+      ]
+    }
+  ]
+}
