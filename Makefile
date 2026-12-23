@@ -49,3 +49,22 @@ verify:
 	go test -race -count=1 ./...
 	go test ./... -coverprofile=coverage.out
 	go tool cover -func=coverage.out
+
+.PHONY: build-devdoctor
+
+build-devdoctor:
+	mkdir -p bin
+	go build -trimpath -o bin/devdoctor ./cmd/devdoctor
+
+.PHONY: quality quality-test quality-open
+
+quality:
+	bash scripts/quality/run.sh
+
+quality-test:
+	PYTHONPATH="$(CURDIR)/scripts/quality" \
+	python3 -m unittest discover \
+		-s scripts/quality/tests -v
+
+quality-open:
+	open reports/quality/index.html
