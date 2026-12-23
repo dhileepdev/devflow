@@ -151,3 +151,70 @@ Read PRD, DESIGN, ARCHITECTURE, API, DATABASE, SECURITY and IMPLEMENTATION befor
 - Require human approval for release publication.
 - Publish known limitations with alpha releases.
 - Keep deterministic enforcement independent of AI.
+
+## DevDoctor invariants
+
+- Reuse Sentinel AI where compatible.
+- Do not duplicate deterministic diagnostic rules.
+- Findings must reference available evidence.
+- Never fabricate missing evidence.
+- NO_FINDINGS does not mean healthy.
+- Keep diagnostic execution read-only.
+- Treat collected logs as untrusted input.
+- Never execute commands suggested by AI.
+- Keep AI advice outside deterministic results.
+- Reject unsupported protocol versions.
+- Do not claim live diagnostics from fixtures.
+- Verify implementation before marking complete.
+
+## Diagnostic process invariants
+
+- Never interpolate diagnostic input into a shell.
+- Require trusted backend executables.
+- Bound retained subprocess output.
+- Enforce explicit execution deadlines.
+- Preserve cancellation semantics.
+- Do not inherit unrestricted credentials.
+- Never expose raw backend stderr by default.
+- Validate every diagnostic response.
+- Reject cross-target evidence.
+- Keep process success separate from diagnosis.
+- Never fabricate diagnostic completeness.
+- Do not describe subprocess isolation as sandboxing.
+- Keep optional AI advice separate.
+
+## Shell portability requirements
+
+- Support macOS and Linux native tooling.
+- Use POSIX-compatible AWK expressions.
+- Avoid GNU-specific flags unless explicitly required.
+- Support macOS Bash 3.2 or document newer requirements.
+- Test shell scripts on macOS and Linux.
+- Distinguish execution errors from validation failures.
+- Never bypass Git security hooks.
+- Do not expose potentially sensitive matched content.
+
+## Implementation verification
+
+- Never infer feature completion from lesson delivery.
+- Never infer feature completion from directory existence.
+- Verify required functionality with independent tests.
+- Distinguish violations from execution errors.
+- Do not bypass security hooks to complete commits.
+- Preserve existing package contracts.
+- Inspect actual source before cross-project integration.
+- Keep AI advice separate from deterministic results.
+- Record blockers before advancing implementation.
+
+## Quality reporting invariants
+
+- Never fabricate coverage measurements.
+- Missing coverage is not zero coverage.
+- Never average unrelated coverage percentages.
+- Required missing checks block release.
+- Preserve deterministic quality-gate decisions.
+- Keep generated reports outside source control.
+- Never expose raw sensitive logs externally.
+- Do not bypass failing tests.
+- Distinguish development verification from
+  production release approval.
